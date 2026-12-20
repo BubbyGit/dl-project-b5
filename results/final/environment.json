@@ -1,0 +1,20 @@
+{
+  "timestamp_utc": "2026-12-20T14:27:11+00:00",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "python": "3.12.16",
+  "torch": "2.14.1+cu130",
+  "torchvision": "0.29.1+cu130",
+  "cuda": "13.0",
+  "cudnn": 92400,
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4080 SUPER",
+    "capability": "8.9",
+    "memory_gib": 15.57,
+    "multiprocessors": 80,
+    "driver": "580.159.03\n580.159.03\n580.159.03\n580.159.03\n580.159.03\n580.159.03\n580.159.03\n580.159.03"
+  },
+  "code": {
+    "training_code_sha256": "d68f47f402630b1d7bc6db505c6a38273e9ad38548ed1ca5e8bd3cafaa8c7a52",
+    "original_sha256": "0b155e0ff0e696bc01ae136654ddae88a24cd053cd2b4313d44548c29ed6c91d"
+  }
+}

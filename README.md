@@ -44,4 +44,26 @@ python -m flipbench.budget --out results/checkpoint1/budget.txt
 
 пилот для бюджета (`configs/pilot.yaml`, 12 обучений, сиды 1000 и 1001) на той же карте: 10 эпох это 26.8 с на обучение, 20 эпох 52.9 с, от режима flip время не зависит. первые два прогона пилота шли медленнее (56.8 и 42.5 с), машина в это время была занята другим, поэтому для оценки беру медиану. один сид всех шести конфигураций ядра стоит около 4 минут: 3 сида это 12 минут, 10 сидов 40 минут, 20 сидов 1.3 часа, 50 сидов 3.3 часа, 100 сидов 6.6 часа. на t4 не мерил, она заметно медленнее. 3 сидов мало. разброс между обучениями 0.14 п.п. без tta и 0.15 с tta, а разница alternating и random в статье без tta 0.18 п.п. на 10 эпохах и 0.12 на 20. чтобы увидеть её с мощностью 0.8, нужно 11 и 22 сида на режим. с tta разница 0.07 и 0.10, и сидов нужно 77 и 41. при 3 сидах различим только эффект от 0.43 п.п., при 50 уже от 0.08. расширение с translate 0, 2, 4 на 10 эпохах при 50 сидах займёт ещё около 3.4 часа. расчёт лежит в `results/checkpoint1/budget.txt`, сырые прогоны пилота в `results/checkpoint1/pilot/`
 
-дальше по плану после принятия pre-registration. `configs/table6.yaml` это ядро, Table 6 статьи без cutout: 10 и 20 эпох, три режима, по 50 сидов, точность без tta и с tta. `configs/translate.yaml` это расширение: меняется ли выигрыш alternating flip от силы translate (0, 2, 4) на 10 эпохах. решения и почему они такие лежат в `DECISIONS.md`
+## Финальные эксперименты
+
+Георгий Тхостов разбирал статью и готовил отчёт, Владимир Шама занимался кодом и запусками. Результаты разбирали вместе.
+
+Чтобы получить таблицы и графики из готовых логов, из корня проекта достаточно выполнить
+
+```bash
+python -m flipbench.report
+```
+
+Видеокарта для этого не нужна. В [`results/final/tables`](results/final/tables) лежат сравнение со статьёй, парные разности, эксперимент со сдвигами и время запусков. В [`results/final/figures`](results/final/figures) лежат графики в PNG и SVG. Все числа считаются из [`runs.jsonl`](results/final/runs.jsonl), информация об окружении берётся из [`sessions.jsonl`](results/final/sessions.jsonl).
+
+Чтобы заново обучить модели на одной карте, обе серии надо запустить в одну папку
+
+```bash
+python -m flipbench.sweep configs/table6.yaml --out runs/repeat
+python -m flipbench.sweep configs/translate.yaml --out runs/repeat
+python -m flipbench.report runs/repeat
+```
+
+Так во второй серии пропускаются 150 уже готовых запусков с translate = 2 и 10 эпохами. Всего получается 600 обучений. На Linux с несколькими GPU можно запустить `python start.py`, затем `python -m flipbench.report runs/parallel`.
+
+Финальную серию запускали на восьми RTX 4080 SUPER с Python 3.12.16 и PyTorch 2.14.1+cu130. От старта серии до последнего сообщения в логе прошло 11 минут 21 секунда. На одной T4 не замеряли. Если грубо пересчитать сумму времени отдельных запусков по пропускной способности памяти ([736](https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-4080-super-review) и [320 ГБ/с](https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf#page=66)), получится около 2 часов на основную часть и ещё 1 часа 20 минут на дополнительные запуски. Реальное время зависит и от скорости вычислений.
